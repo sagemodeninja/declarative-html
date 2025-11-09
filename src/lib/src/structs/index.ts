@@ -1,5 +1,9 @@
-import { View } from "..";
+import { ViewElement } from "..";
 
-export type ViewRoot = View | HTMLElement;
+export interface IView {
+    instance: ViewElement;
+}
 
-export type ViewChild = string | HTMLElement | View;
+export type ViewRoot = IView | HTMLElement;
+
+export type ViewChild = string | HTMLElement | IView;

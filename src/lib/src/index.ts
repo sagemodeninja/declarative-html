@@ -1,7 +1,8 @@
 import { html, LitElement } from "lit";
 import { customElement } from "lit/decorators.js";
-import { ViewChild, ViewRoot } from "./structs";
+import { IView, ViewChild, ViewRoot } from "./structs";
 import { stack } from "./built-in";
+import { padding, border, ViewBorderValue } from "./modifiers";
 
 @customElement("view-element")
 export class ViewElement extends LitElement {
@@ -10,7 +11,7 @@ export class ViewElement extends LitElement {
     }
 }
 
-export class View {
+export class View implements IView {
     private readonly _instance: ViewElement;
 
     private _attached: boolean = false;
@@ -32,7 +33,7 @@ export class View {
         } else if (typeof child === "string") {
             this._instance.textContent = child;
         } else {
-            this._instance.appendChild(child);
+            this._instance.appendChild(child as HTMLElement);
         }
 
         return this;
@@ -41,46 +42,12 @@ export class View {
     // Sets the margin of the view...
     public margin() { }
 
-    public border(...borders: ViewBorder[]) {
-        const parse = (border: ViewBorder, side: string = ""): Partial<CSSStyleDeclaration> => {
-            if (typeof border === "number") {
-                return {
-                    [`border${side}Width`]: border + "px",
-                    [`border${side}Style`]: "solid",
-                    [`border${side}Color`]: "black",
-                }
-            } else {
-                return {
-                    [`border${side}Width`]: border.width + "px",
-                    [`border${side}Style`]: border.style ?? "solid",
-                    [`border${side}Color`]: border.color ?? "black",
-                }
-            }
-        };
+    public padding(...paddings: number[]) {
+        return padding(this, ...paddings);
+    }
 
-        switch (borders.length) {
-            case 1:
-                Object.assign(this._instance.style, parse("", borders[0]));
-                break;
-            case 2:
-                Object.assign(this._instance.style, {
-                    ...parse(borders[0], "Inline"),
-                    ...parse(borders[1], "Block")
-                });
-                break;
-            case 4:
-                Object.assign(this._instance.style, {
-                    ...parse(borders[0], "Top"),
-                    ...parse(borders[1], "Right"),
-                    ...parse(borders[2], "Bottom"),
-                    ...parse(borders[3], "Left")
-                });
-                break;
-            default:
-                throw new Error("Invalid signature for method border.");
-        }
-
-        return this;
+    public border(...borders: ViewBorderValue[]) {
+        return border(this, ...borders);
     }
 
     public css(styles: any) {
@@ -98,14 +65,6 @@ export class View {
 
         return this;
     }
-}
-
-type ViewBorder = number | ViewBorderValue;
-
-interface ViewBorderValue {
-    width: number;
-    color?: string;
-    style?: "solid" | "dashed" | "dotted";
 }
 
 const view = (...children: ViewChild[]) => {
